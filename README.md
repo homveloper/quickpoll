@@ -8,7 +8,9 @@
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-QuickPoll은 ASP.NET Core와 Redis Stack으로 구축된 실시간 투표 애플리케이션 사이드 프로젝트입니다. 사용자는 즉시 투표를 생성하고, 실시간으로 투표하며, 자동 업데이트되는 실시간 결과를 볼 수 있습니다.
+QuickPoll은 ASP.NET Core와 Redis Stack으로 구축된 투표 애플리케이션 사이드 프로젝트입니다. 사용자는 즉시 투표를 생성하고, 투표하며, 결과를 확인할 수 있습니다.
+
+이 프로젝트는 **Spec Driven Development** 및 **C# 웹서버 프로토타이핑**을 위한 학습 목적으로 개발되었으며, GitHub Speckit을 기반으로 진행되었습니다.
 
 ## 📸 스크린샷
 
@@ -21,15 +23,15 @@ QuickPoll은 ASP.NET Core와 Redis Stack으로 구축된 실시간 투표 애플
   <tr>
     <td align="center"><strong>🏠 메인 페이지</strong></td>
     <td align="center"><strong>➕ 투표 생성</strong></td>
-    <td align="center"><strong>🗳️ 실시간 결과</strong></td>
+    <td align="center"><strong>🗳️ 투표 결과</strong></td>
   </tr>
 </table>
 
 ## 🚀 주요 기능
 
 - **즉시 투표 생성**: 몇 초 안에 여러 옵션으로 투표 생성
-- **실시간 투표**: HTMX를 사용하여 투표 결과가 즉시 업데이트
-- **실시간 결과**: 애니메이션 진행 막대로 투표 결과 확인
+- **HTMX 투표**: HTMX를 사용한 페이지 새로고침 없는 투표
+- **시각적 결과**: 애니메이션 진행 막대로 투표 결과 확인
 - **피드 시스템**: 최신 및 인기 투표 둘러보기
 - **투표 제한**: 토큰 버킷 알고리즘을 사용한 투표 스팸 보호
 - **반응형 디자인**: 데스크톱과 모바일에서 원활한 작동
