@@ -1,0 +1,77 @@
+@page
+@model QuickPoll.Web.Pages.CreateModel
+@{
+    ViewData["Title"] = "Create Poll";
+}
+
+<div class="container mt-4">
+    <h1>Create Poll</h1>
+
+    <form method="post" class="mt-4">
+        <div class="mb-3">
+            <label for="Title" class="form-label">Poll Title</label>
+            <input asp-for="Title" class="form-control" placeholder="Enter your poll question" maxlength="200" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Poll Options</label>
+            <div id="options-container">
+                <div class="input-group mb-2">
+                    <input asp-for="Options[0]" class="form-control" placeholder="Option 1" />
+                </div>
+                <div class="input-group mb-2">
+                    <input asp-for="Options[1]" class="form-control" placeholder="Option 2" />
+                </div>
+            </div>
+            <button type="button" id="add-option" class="btn btn-secondary btn-sm">Add Option</button>
+            <span asp-validation-for="Options" class="text-danger d-block"></span>
+        </div>
+
+        <div class="mb-3">
+            <button type="submit" class="btn btn-primary">Create Poll</button>
+            <a href="/" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('add-option').addEventListener('click', function() {
+            const container = document.getElementById('options-container');
+            const optionCount = container.children.length;
+
+            if (optionCount < 10) {
+                const newOption = document.createElement('div');
+                newOption.className = 'input-group mb-2';
+                newOption.innerHTML = `
+                    <input name="Options[${optionCount}]" class="form-control" placeholder="Option ${optionCount + 1}" />
+                    <button type="button" class="btn btn-outline-danger btn-sm remove-option">Remove</button>
+                `;
+                container.appendChild(newOption);
+
+                // Add remove functionality
+                newOption.querySelector('.remove-option').addEventListener('click', function() {
+                    newOption.remove();
+                    updateOptionIndices();
+                });
+            }
+        });
+
+        function updateOptionIndices() {
+            const inputs = document.querySelectorAll('#options-container input');
+            inputs.forEach((input, index) => {
+                input.name = `Options[${index}]`;
+                input.placeholder = `Option ${index + 1}`;
+            });
+        }
+
+        // Add remove functionality to existing options (if any)
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-option')) {
+                e.target.closest('.input-group').remove();
+                updateOptionIndices();
+            }
+        });
+    </script>
+}

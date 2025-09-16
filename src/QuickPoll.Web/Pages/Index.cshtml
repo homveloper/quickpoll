@@ -1,0 +1,120 @@
+@page
+@model QuickPoll.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = "QuickPoll - Real-time Polling";
+}
+
+<div class="container mt-4">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-4 fw-bold text-primary mb-3">QuickPoll</h1>
+            <p class="lead mb-4">Create and share polls in seconds. Get real-time results instantly.</p>
+            <a href="/Create" class="btn btn-primary btn-lg">Create Your Poll</a>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="row">
+        <div class="col-12">
+            <ul class="nav nav-tabs mb-4" id="feedTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="recent-tab" data-bs-toggle="tab" data-bs-target="#recent-polls"
+                            type="button" role="tab" aria-controls="recent-polls" aria-selected="true">
+                        <i class="fas fa-clock"></i> Recent Polls
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="trending-tab" data-bs-toggle="tab" data-bs-target="#trending-polls"
+                            type="button" role="tab" aria-controls="trending-polls" aria-selected="false">
+                        <i class="fas fa-fire"></i> Trending Polls
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="feedTabContent">
+        <!-- Recent Polls -->
+        <div class="tab-pane fade show active" id="recent-polls" role="tabpanel" aria-labelledby="recent-tab">
+            @if (Model.RecentPolls.Any())
+            {
+                <div class="row">
+                    @foreach (var poll in Model.RecentPolls)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            @await Html.PartialAsync("_PollCard", poll)
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-poll fa-3x text-muted mb-3"></i>
+                    <h4>No polls yet</h4>
+                    <p class="text-muted">Be the first to create a poll!</p>
+                    <a href="/Create" class="btn btn-primary">Create First Poll</a>
+                </div>
+            }
+        </div>
+
+        <!-- Trending Polls -->
+        <div class="tab-pane fade" id="trending-polls" role="tabpanel" aria-labelledby="trending-tab">
+            @if (Model.TrendingPolls.Any())
+            {
+                <div class="row">
+                    @foreach (var poll in Model.TrendingPolls)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            @await Html.PartialAsync("_PollCard", poll)
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                    <h4>No trending polls</h4>
+                    <p class="text-muted">Polls will appear here when they start getting votes!</p>
+                    <a href="/Create" class="btn btn-primary">Create a Poll</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    @if (Model.RecentPolls.Any() || Model.TrendingPolls.Any())
+    {
+        <div class="row mt-5 pt-4 border-top">
+            <div class="col-12">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <div class="stat-item">
+                            <h3 class="text-primary">@Model.TotalPolls</h3>
+                            <p class="text-muted">Total Polls Created</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-item">
+                            <h3 class="text-success">@Model.TotalVotes</h3>
+                            <p class="text-muted">Total Votes Cast</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-item">
+                            <h3 class="text-info">@Model.ActivePolls</h3>
+                            <p class="text-muted">Active Polls</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+}

@@ -1,0 +1,165 @@
+@page "/Poll/{id}"
+@model QuickPoll.Web.Pages.PollModel
+@{
+    ViewData["Title"] = Model.Poll?.Title ?? "Poll Not Found";
+}
+
+@if (Model.Poll == null)
+{
+    <div class="container mt-4">
+        <div class="alert alert-warning">
+            <h4>Poll Not Found</h4>
+            <p>The poll you're looking for doesn't exist or has been removed.</p>
+            <a href="/" class="btn btn-primary">Go to Home</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-start">
+                        <h2 class="card-title mb-0">@Model.Poll.Title</h2>
+                        <small class="text-muted">
+                            Created @Model.Poll.CreatedAt.ToString("MMM dd, yyyy")
+                        </small>
+                    </div>
+                    <div class="card-body">
+                        @if (!Model.HasVoted && Model.Poll.IsActive)
+                        {
+                            <!-- Voting Form -->
+                            <form hx-post="/Poll/@Model.Poll.Id/Vote" hx-target="#poll-results" hx-swap="innerHTML" class="mb-4">
+                                <h5 class="mb-3">Cast Your Vote</h5>
+                                @for (int i = 0; i < Model.Poll.Options.Count; i++)
+                                {
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="optionIndex" value="@i" id="option@(i)">
+                                        <label class="form-check-label" for="option@(i)">
+                                            @Model.Poll.Options[i].Text
+                                        </label>
+                                    </div>
+                                }
+                                <button type="submit" class="btn btn-primary mt-3">Submit Vote</button>
+                            </form>
+                        }
+                        else if (Model.HasVoted)
+                        {
+                            <div class="alert alert-info">
+                                <i class="fas fa-check-circle"></i> You have already voted in this poll.
+                            </div>
+                        }
+                        else if (!Model.Poll.IsActive)
+                        {
+                            <div class="alert alert-warning">
+                                <i class="fas fa-lock"></i> This poll is no longer active.
+                            </div>
+                        }
+
+                        <!-- Results -->
+                        <div id="poll-results">
+                            @await Html.PartialAsync("_PollResults", Model.Poll)
+                        </div>
+
+                        <!-- Share Links -->
+                        <div class="mt-4 pt-3 border-top">
+                            <h6>Share this poll:</h6>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-primary btn-sm" onclick="copyToClipboard()">
+                                    <i class="fas fa-copy"></i> Copy Link
+                                </button>
+                                <a href="https://twitter.com/intent/tweet?text=Vote%20in%20this%20poll:%20@(Model.Poll.Title)&url=@(HttpContext.Request.Scheme)://@(HttpContext.Request.Host)@(HttpContext.Request.Path)"
+                                   target="_blank" class="btn btn-outline-info btn-sm">
+                                    <i class="fab fa-twitter"></i> Tweet
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <script>
+        // Generate and manage tab ID for development voting
+        function getTabId() {
+            let tabId = sessionStorage.getItem('quickpoll-tab-id');
+            if (!tabId) {
+                tabId = 'tab_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                sessionStorage.setItem('quickpoll-tab-id', tabId);
+            }
+            return tabId;
+        }
+
+        // Initialize tab ID and check vote status on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabId = getTabId();
+
+            // Add tab ID to voting form if it exists
+            const votingForm = document.querySelector('form[hx-post]');
+            if (votingForm) {
+                let tabIdInput = votingForm.querySelector('input[name="tabId"]');
+                if (!tabIdInput) {
+                    tabIdInput = document.createElement('input');
+                    tabIdInput.type = 'hidden';
+                    tabIdInput.name = 'tabId';
+                    votingForm.appendChild(tabIdInput);
+                }
+                tabIdInput.value = tabId;
+            }
+
+            console.log('Tab ID:', tabId); // For debugging
+
+            // Check if this tab has already voted
+            checkVoteStatus(tabId);
+        });
+
+        function checkVoteStatus(tabId) {
+            const pollId = '@Model.Poll?.Id';
+            if (!pollId) return;
+
+            const formData = new FormData();
+            formData.append('tabId', tabId);
+
+            fetch(`/Poll/${pollId}/CheckVoteStatus`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.hasVoted) {
+                    // Hide voting form and show "already voted" message
+                    const votingForm = document.querySelector('form[hx-post]');
+                    if (votingForm) {
+                        votingForm.innerHTML = '<div class="alert alert-info"><i class="fas fa-check-circle"></i> You have already voted in this poll.</div>';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error checking vote status:', error);
+            });
+        }
+
+        function copyToClipboard() {
+            navigator.clipboard.writeText(window.location.href).then(function() {
+                // Show toast or notification
+                alert('Poll link copied to clipboard!');
+            });
+        }
+
+        // Handle HTMX response
+        document.body.addEventListener('htmx:afterRequest', function(event) {
+            if (event.detail.xhr.status === 200) {
+                // Hide voting form after successful vote
+                const form = document.querySelector('form[hx-post]');
+                if (form) {
+                    form.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle"></i> Thank you for voting!</div>';
+                }
+            }
+        });
+    </script>
+}
